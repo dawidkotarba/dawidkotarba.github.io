@@ -1,17 +1,5 @@
 @use 'constants' as *;
 
-@keyframes glow-pulse {
-  0% {
-    box-shadow: 0 0 20px var(--glow-color);
-  }
-  50% {
-    box-shadow: 0 0 45px var(--glow-color);
-  }
-  100% {
-    box-shadow: 0 0 20px var(--glow-color);
-  }
-}
-
 @keyframes ken-burns {
   0% {
     transform: scale(1) translate(0, 0);
@@ -181,97 +169,39 @@
 
 .employment {
   &-legend {
-    margin-left: 20px;
-    padding-left: 5px;
-    padding-right: 5px;
+    font-weight: 600;
+  }
+
+  &-summary {
+    padding: 14px 20px;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: -5px;
+      border-radius: 20px;
+    }
   }
 
   &-div {
-    padding-top: 5px;
-    padding-left: 20px;
-    padding-right: 20px;
+    padding: 0 20px 16px;
   }
+
   &-ul {
     padding-left: 30px;
-
   }
+
   &-card {
     font-size: small;
     background-color: white;
-    margin-bottom: 40px;
+    margin-bottom: 24px;
     width: 100%;
-    position: relative;
+    border-radius: 24px;
+    transition: box-shadow 0.3s ease;
 
-    // rounded corners
-    border-radius: 24px 24px 24px 24px;
-    -moz-border-radius: 24px 24px 24px 24px;
-    -webkit-border-radius: 24px 24px 24px 24px;
-
-    // needed for transition animation
-    -webkit-transition: .7s;
-    transition: .7s;
-
-    @media screen and (min-width: $desktop-size) {
-      opacity: 0.7;
-
-      // Cutting long text
-      max-height: 220px;
-      overflow: hidden;
-
-      &::after {
-        content: "";
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 80px;
-        background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1));
-        pointer-events: none;
-        transition: opacity 0.7s;
-        border-radius: 0 0 24px 24px;
-      }
-
+    @media (hover: hover) {
       &:hover {
-        background-color: white;
-        -webkit-box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.30);
-        -moz-box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.30);
-        box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.30);
-
-        // Zoom in animation
-        transform: scale(1.1);
-
-        cursor: pointer;
-
-        & > legend {
-          text-shadow: 1px 1px 1px lightgrey;
-        }
-      }
-
-      &:active {
-        transform: scale(1.05);
-
-        & > legend {
-          text-shadow: 1px 1px 1px lightgrey;
-        }
-      }
-
-      &-clicked {
-        max-height: none !important;
-        overflow: visible !important;
-        opacity: 1 !important;
-
-        &::after {
-          opacity: 0;
-        }
-
-        // shadow
-        -webkit-box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.20);
-        -moz-box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.20);
-        box-shadow: 10px 10px 55px 0px rgba(0, 0, 0, 0.20);
-
-        & > legend {
-          text-shadow: 1px 1px 1px lightgrey;
-        }
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
       }
     }
   }
@@ -332,101 +262,38 @@
 .border {
   &-blue {
     border: 2px solid $color-blue;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-blue, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-purple {
     border: 2px solid $color-purple;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-purple, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-green {
     border: 2px solid $color-green;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-green, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-yellow {
     border: 2px solid $color-yellow;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-yellow, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-indigo {
     border: 2px solid $color-indigo;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-indigo, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-black {
     border: 2px solid $color-black;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-black, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-red {
     border: 2px solid $color-red;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-red, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-orange {
     border: 2px solid $color-orange;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-orange, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 
   &-cyan {
     border: 2px solid $color-cyan;
-    @media screen and (min-width: $desktop-size) {
-      &.employment-card-clicked {
-        border-width: 3px;
-        --glow-color: #{rgba($color-cyan, 0.5)};
-        animation: glow-pulse 3s infinite ease-in-out;
-      }
-    }
   }
 }
 
@@ -446,26 +313,32 @@
   }
 }
 
-.hard-skills {
-  &-wrap {
-    padding-top: 0px !important;
-    padding-bottom: 0px !important;
-    padding-left: 90px !important;
-    max-width: 1000px !important;
-  }
-  &-description {
-    padding-left: 100px; // Shifted further right as requested
-  }
+.hard-skills-wrap,
+.soft-skills-wrap {
+  max-width: 1000px;
+  padding-top: 0 !important;
+  text-align: center;
 }
 
-.soft-skills {
-  &-wrap {
-    padding-top: 0px !important;
-    padding-left: 90px !important;
-    max-width: 1000px !important;
+.hard-skills-wrap {
+  padding-bottom: 0 !important;
+}
+
+.hard-skills-description,
+.soft-skills-description {
+  text-align: center;
+}
+
+@media screen and (max-width: $desktop-size) {
+  .employment-dotted-line {
+    border-left: 0;
+    margin-left: 0;
+    padding-left: 0;
   }
-  &-description {
-    padding-left: 155px; // Final tweak for absolute perfection
+
+  .hard-skills-wrap .chart,
+  .soft-skills-wrap .chart {
+    margin: 12px 4px;
   }
 }
 

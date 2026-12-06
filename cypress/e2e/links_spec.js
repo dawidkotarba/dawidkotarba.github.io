@@ -101,12 +101,13 @@ describe('Menu buttons tests', () => {
         cy.get('.navigation-top').should('have.css', 'border-bottom-left-radius').and('not.eq', '0px');
     });
 
-    it('Experience cards should be clickable on desktop', () => {
+    it('Experience details should expand with the keyboard on desktop', () => {
         cy.viewport(1200, 800);
-        cy.get('#employment-ubs').scrollIntoView();
-        cy.get('#employment-ubs').should('not.have.class', 'employment-card-clicked');
-        cy.get('#employment-ubs').click({ force: true });
-        cy.get('#employment-ubs').should('have.class', 'employment-card-clicked');
+        cy.get('#employment-ubs').should('not.have.attr', 'open');
+        cy.get('#employment-ubs summary').scrollIntoView().focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+        cy.get('#employment-ubs').should('have.attr', 'open');
+        cy.get('#employment-ubs .employment-div').should('be.visible');
     });
 
     it('Navigation should be sticky on desktop', () => {

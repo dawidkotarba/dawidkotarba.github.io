@@ -48,11 +48,16 @@ describe('Mobile tests', () => {
         cy.get('.navigation-top').should('have.css', 'border-bottom-right-radius', '0px');
     });
 
-    it('Experience cards should not be clickable on mobile', () => {
-        cy.get('#employment-ubs').scrollIntoView();
-        cy.get('#employment-ubs').should('not.have.class', 'employment-card-clicked');
-        cy.get('#employment-ubs').click({ force: true });
-        cy.get('#employment-ubs').should('not.have.class', 'employment-card-clicked');
+    it('Experience details should expand on mobile', () => {
+        cy.get('#employment-ubs').should('not.have.attr', 'open');
+        cy.get('#employment-ubs summary').scrollIntoView().click();
+        cy.get('#employment-ubs').should('have.attr', 'open');
+        cy.get('#employment-ubs .employment-div').should('be.visible');
+    });
+
+    it('Skills should be visible on mobile', () => {
+        cy.get('.chart-hard-skill').first().scrollIntoView().should('be.visible');
+        cy.get('.chart-soft-skill').first().scrollIntoView().should('be.visible');
     });
 
     it('Navigation should be sticky on mobile', () => {

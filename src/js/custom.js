@@ -1,10 +1,3 @@
-// toggle commercial experience
-$('.employment-card').click(function () {
-    if ($(window).width() >= 768) {
-        $(this).toggleClass('employment-card-clicked');
-    }
-});
-
 // title parallax effect on scroll
 $(window).scroll(function () {
     var scrollPos = $(this).scrollTop();
