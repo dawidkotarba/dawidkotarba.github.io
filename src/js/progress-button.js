@@ -25,7 +25,7 @@ $(document).ready(function () {
     });
     jQuery('.progress-wrap').on('click', function (event) {
         event.preventDefault();
+        document.getElementById('page').focus({ preventScroll: true });
         jQuery('html, body').animate({scrollTop: 0}, duration);
-        return false;
-    })
+    });
 });

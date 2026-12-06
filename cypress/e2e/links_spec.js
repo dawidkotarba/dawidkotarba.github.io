@@ -24,7 +24,7 @@ describe('Menu buttons tests', () => {
         cy.get('.progress-wrap', { timeout: 10000 }).should('be.visible');
     });
 
-    it('should show scroll to top after clicking scroll up button', {
+    it('should return to the top with the keyboard', {
         retries: {
             runMode: 2,
             openMode: 0,
@@ -36,12 +36,12 @@ describe('Menu buttons tests', () => {
         cy.scrollTo(0, 500);
         // button appears - give it more time on CI
         cy.get('.progress-wrap', { timeout: 10000 }).should('be.visible');
-        cy.get('.progress-wrap').click();
-        // scrolling - need to wait
-        cy.wait(1500);
-        cy.window().then(($window) => {
+        cy.get('.progress-wrap').should('have.attr', 'aria-label', 'Back to top').focus();
+        cy.press(Cypress.Keyboard.Keys.ENTER);
+        cy.window().should(($window) => {
             expect($window.scrollY).to.be.closeTo(0, 5);
         });
+        cy.focused().should('have.id', 'page');
         cy.get('.progress-wrap').should('not.be.visible');
     });
 
@@ -129,13 +129,13 @@ describe('Footer buttons/links tests', () => {
     });
 
     it('LinkedIn button should navigate to LinkedIn profile', () => {
-        cy.get('#menu-socials a[href*="linkedin.com"]')
+        cy.get('#menu-socials a[aria-label="LinkedIn"]')
             .should('have.prop', 'href')
             .and('equal', 'https://www.linkedin.com/in/dawid-kotarba-425306a5')
     });
 
     it('Github button should navigate to GitHub profile', () => {
-        cy.get('#menu-socials a[href*="github.com"]')
+        cy.get('#menu-socials a[aria-label="GitHub"]')
             .should('have.prop', 'href')
             .and('equal', 'https://github.com/dawidkotarba')
     });
