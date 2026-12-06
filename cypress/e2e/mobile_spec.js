@@ -61,14 +61,13 @@ describe('Mobile tests', () => {
     });
 
     it('Navigation should be sticky on mobile', () => {
-        cy.scrollTo(0, 500);
-        cy.get('.navigation-top').should('have.class', 'site-navigation-fixed');
-        cy.get('.navigation-top').should('be.visible');
-        // Check if it's at the top of the viewport
-        cy.get('.navigation-top').then(($nav) => {
-            const rect = $nav[0].getBoundingClientRect();
-            expect(rect.top).to.be.at.most(1); // Allow for small rounding errors
+        cy.scrollTo(0, 900);
+        cy.get('.navigation-top').should('be.visible').should(($nav) => {
+            const { top } = $nav[0].getBoundingClientRect();
+            expect(top).to.be.closeTo(0, 1);
         });
+        cy.get(menuSelector).click();
+        cy.get(linkedInSelector).should('be.visible');
     });
 });
 

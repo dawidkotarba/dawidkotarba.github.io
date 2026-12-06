@@ -101,6 +101,19 @@
   overflow: hidden;
 }
 
+@media screen and (width < 48em) {
+  // Let the mobile navigation stick within the page rather than the header.
+  #masthead {
+    display: contents;
+  }
+
+  #masthead .navigation-top {
+    position: sticky;
+    top: 0;
+    z-index: 7;
+  }
+}
+
 .navigation-top a:not(.menu-scroll-down), #link-github-credits {
   position: relative;
   transition: all 0.3s ease;
