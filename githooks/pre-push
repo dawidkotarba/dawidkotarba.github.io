@@ -1,10 +1,7 @@
 #!/usr/bin/env bash
 
-echo "Building and running tests:"
-gulp buildWithoutImages && npm run test
+set -e
 
-# $? stores exit value of the last command
-if [ $? -ne 0 ]; then
- echo "Tests must pass before commit."
- exit 1
-fi
+echo "Building and running tests before push."
+npm run build
+npm test
