@@ -24,6 +24,11 @@ describe('Menu buttons tests', () => {
         cy.get('.progress-wrap', { timeout: 10000 }).should('be.visible');
     });
 
+    it('should load distant section images as they approach the viewport', () => {
+        cy.get('.panel-image').last().should('not.have.attr', 'data-loaded');
+        cy.get('.panel-image').last().scrollIntoView().should('have.attr', 'data-loaded', 'true');
+    });
+
     it('should return to the top with the keyboard', {
         retries: {
             runMode: 2,
