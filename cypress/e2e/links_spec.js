@@ -4,12 +4,15 @@ describe('Menu buttons tests', () => {
         cy.visit(Cypress.env('host'))
     });
 
-    it('should go down after scroll down arrow is clicked', () => {
-        cy.get('.menu-scroll-down').scrollIntoView().should('be.visible');
-        cy.window().then(($window) => {
-            expect($window.scrollY).to.be.closeTo(500, 200);
+    it('should scroll to the content after clicking the down arrow', () => {
+        cy.get('#scroll-down-arrow').should('be.visible').click({ scrollBehavior: false });
+        cy.window().should((win) => {
+            const nav = win.document.querySelector('.navigation-top').getBoundingClientRect();
+            const content = win.document.querySelector('#primary').getBoundingClientRect();
+            expect(win.scrollY).to.be.greaterThan(0);
+            expect(content.top).to.be.closeTo(nav.bottom, 2);
         });
-        cy.get('.menu-scroll-down').should('not.be.visible')
+        cy.get('#scroll-down-arrow').should('not.be.visible');
     });
 
 
@@ -50,10 +53,10 @@ describe('Menu buttons tests', () => {
         cy.get('.progress-wrap').should('not.be.visible');
     });
 
-    it('Main header should refer to localhost', () => {
-        cy.get('#title-link')
-            .should('have.prop', 'href')
-            .and('contains', 'localhost')
+    it('Main header should link to the current page', () => {
+        cy.location('href').then((currentUrl) => {
+            cy.get('#title-link').should('have.prop', 'href', currentUrl);
+        });
     });
 
     it('LinkedIn menu button should navigate to LinkedIn profile', () => {
@@ -109,8 +112,12 @@ describe('Menu buttons tests', () => {
     it('Experience details should expand with the keyboard on desktop', () => {
         cy.viewport(1200, 800);
         cy.get('#employment-ubs').should('not.have.attr', 'open');
-        cy.get('#employment-ubs summary').scrollIntoView().focus();
-        cy.press(Cypress.Keyboard.Keys.ENTER);
+        cy.get('#employment-ubs summary').then(([summary]) => {
+            summary.scrollIntoView({ block: 'center' });
+            summary.focus({ preventScroll: true });
+        });
+        cy.focused().should('match', '#employment-ubs summary');
+        cy.press(Cypress.Keyboard.Keys.SPACE);
         cy.get('#employment-ubs').should('have.attr', 'open');
         cy.get('#employment-ubs .employment-div').should('be.visible');
     });
