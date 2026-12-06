@@ -29,15 +29,17 @@ All common tasks can be executed using `npm`:
 
 1. **Install dependencies:**
    ```bash
-   npm install
+   npm ci
    ```
 
-2. **Standard Build:** (compiles JS, SCSS, images, and HTML to `dist/`)
+2. **Build the site.** This generates `index.html` and the assets in `dist/`.
    ```bash
    npm run build
    ```
 
-3. **Clean Build (rebuild):** (removes `node_modules`, `dist`, and re-installs everything - used for troubleshooting)
+   Commit the generated changes alongside their sources. CI checks that the build matches the committed files.
+
+3. **Rebuild the site.** This reinstalls dependencies from the lockfile before building.
    ```bash
    npm run rebuild
    ```

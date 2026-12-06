@@ -6,7 +6,7 @@
   "scripts": {
     "clean": "gulp clean",
     "build": "gulp build",
-    "rebuild": "rm -rf node_modules dist package-lock.json && npm install && npm run build",
+    "rebuild": "npm ci && npm run build",
     "serve": "gulp default",
     "test-firefox": "cypress run --headless --browser firefox --env host=index.html",
     "test-chrome": "cypress run --headless --browser electron --env host=index.html",

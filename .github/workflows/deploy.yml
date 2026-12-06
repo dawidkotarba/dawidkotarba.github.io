@@ -25,10 +25,19 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build
-        run: npx gulp build --verbose
+        run: npm run build
+
+      - name: Check generated site files
+        run: |
+          changes=$(git status --porcelain --untracked-files=all -- index.html dist/)
+          if [ -n "$changes" ]; then
+            printf '%s\n' "$changes"
+            echo "::error::Run npm run build and commit changes to index.html and dist/."
+            exit 1
+          fi
 
       - name: Run Cypress tests
         run: npm run test
