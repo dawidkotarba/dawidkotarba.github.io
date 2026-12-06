@@ -26,6 +26,6 @@ $(document).ready(function () {
     jQuery('.progress-wrap').on('click', function (event) {
         event.preventDefault();
         document.getElementById('page').focus({ preventScroll: true });
-        jQuery('html, body').animate({scrollTop: 0}, duration);
+        jQuery('html, body').animate({scrollTop: 0}, motionPreference.matches ? 0 : duration);
     });
 });

@@ -363,6 +363,32 @@
   padding-left: 30px
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .header-image-gradient,
+  .header-image-gradient::after {
+    animation: none;
+  }
+
+  [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  #page .navigation-top a,
+  #page .navigation-top a::after,
+  #page #link-github-credits::after,
+  #page #menu-socials a,
+  #page .employment-card,
+  #page .chart,
+  #page .chart canvas,
+  .progress-wrap,
+  .progress-wrap svg path {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
 .svg-icons {
   position: absolute;
   width: 0;

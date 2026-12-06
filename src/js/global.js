@@ -1,4 +1,6 @@
 /* global twentyseventeenScreenReaderText */
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
 var twentyseventeenScreenReaderText = {
     "quote": "<svg class=\"icon icon-quote-right\" aria-hidden=\"true\" role=\"img\"> <use href=\"#icon-quote-right\" xlink:href=\"#icon-quote-right\"><\/use> <\/svg>",
     "expand": "Expand child menu",
@@ -193,7 +195,7 @@ var twentyseventeenScreenReaderText = {
 			$menuScrollDown.click( function( e ) {
 				e.preventDefault();
 				$( window ).scrollTo( '#primary', {
-					duration: 600,
+					duration: motionPreference.matches ? 0 : 600,
 					offset: { top: menuTop - navigationOuterHeight }
 				});
 			});

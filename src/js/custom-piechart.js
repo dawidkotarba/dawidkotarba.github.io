@@ -14,10 +14,14 @@ $('.chart').easyPieChart({
     lineCap: "round",
     lineWidth: 8,
     size: 130,
-    animate: {duration: 2000, enabled: true}
+    animate: {duration: 2000, enabled: !motionPreference.matches}
 });
 
 const animateChartsWhenVisible = (visibleElementSelector, chartSelector) => {
+    if (motionPreference.matches) {
+        return;
+    }
+
     let done = false;
 
     if (!done && !isScrolledIntoView(visibleElementSelector)) {
@@ -39,3 +43,12 @@ const animateChartsWhenVisible = (visibleElementSelector, chartSelector) => {
 
 animateChartsWhenVisible('.hard-skills-description', '.chart-hard-skill');
 animateChartsWhenVisible('.soft-skills-description', '.chart-soft-skill');
+
+motionPreference.addEventListener('change', function (event) {
+    if (event.matches) {
+        $('.chart').each(function () {
+            const chart = $(this).data('easyPieChart');
+            chart.disableAnimation().update(this.dataset.percent);
+        });
+    }
+});
