@@ -1,33 +1,15 @@
-// title parallax effect on scroll
-const $siteBranding = $('.site-branding');
-
-$(window).scroll(function () {
-    if (motionPreference.matches) {
-        return;
-    }
-
-    var scrollPos = $(this).scrollTop();
-
-    // effect happens only in the header area
-    if (scrollPos < 500) {
-        var scale = 1 + (scrollPos / 1000); // slowly scales up
-        var opacity = 1 - (scrollPos / 400); // fades out
-
-        $siteBranding.css({
-            'transform': 'translateY(-50%) scale(' + scale + ')',
-            'opacity': opacity >= 0 ? opacity : 0
+if ('IntersectionObserver' in window) {
+    const sectionObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(({ target, isIntersecting }) => {
+            if (isIntersecting) {
+                target.classList.add('is-revealed');
+                observer.unobserve(target);
+            }
         });
-    }
-});
+    });
 
-motionPreference.addEventListener('change', function (event) {
-    if (event.matches) {
-        $siteBranding.css({ transform: '', opacity: '' });
-    }
-});
-
-// aos
-AOS.init();
+    document.querySelectorAll('.section-reveal').forEach(section => sectionObserver.observe(section));
+}
 
 // hide go up button on mobile
 if (window.isMobile()) {

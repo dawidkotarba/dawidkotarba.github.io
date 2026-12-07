@@ -30,7 +30,6 @@
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
-    "animate.css": "^4.1.1",
     "browser-sync": "^3.0.4",
     "cypress": "^15.17.0",
     "del": "^8.0.1",
@@ -49,7 +48,6 @@
     "zen-observable": "^0.10.0"
   },
   "dependencies": {
-    "aos": "^2.3.4",
     "balloon-css": "^1.2.0",
     "jquery": "^4.0.0",
     "jquery.scrollto": "^2.1.2",

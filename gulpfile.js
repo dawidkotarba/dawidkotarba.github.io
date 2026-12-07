@@ -21,13 +21,12 @@ gulp.task('js-main', () => {
     return gulp.src(['src/js/pace.min.js',
         'node_modules/jquery/dist/jquery.min.js',
         'node_modules/jquery.scrollto/jquery.scrollTo.min.js',
-        'node_modules/aos/dist/aos.js',
         'node_modules/lozad/dist/lozad.min.js',
         'src/js/global.js',
         'src/js/navigation.js',
-        'src/js/jquery.easypiechart.min.js',
         'src/js/custom-lozad.js',
-        'src/js/custom-piechart.js',
+        'src/js/press-feedback.js',
+        'src/js/skills.js',
         'src/js/progress-button.js',
         'src/js/mobile-check.js',
         'src/js/custom.js'])
@@ -56,10 +55,7 @@ gulp.task('js-ie', () => {
 gulp.task('js', gulp.parallel('js-main', 'js-ie'));
 
 gulp.task('css', () => {
-    return gulp.src(['src/css/**/*.css',
-        'src/css/**/*.scss',
-        'node_modules/aos/dist/aos.css',
-        'node_modules/animate.css/animate.min.css'])
+    return gulp.src(['src/css/**/*.css', 'src/css/**/*.scss'])
         .pipe(sass().on('error', sass.logError))
         .pipe(concat('bundle.css'))
         .pipe(cleanCss())

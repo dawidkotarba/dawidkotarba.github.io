@@ -1,44 +1,22 @@
 describe('Mobile tests', () => {
 
-    const menuSelector = '.menu-toggle';
-    const linkedInSelector = '#link-linkedin';
-    const gitHubSelector = '#link-github';
-
     beforeEach(() => {
         cy.viewport('iphone-6');
         cy.visit(Cypress.env('host'))
     });
 
-    it('Menu should toggle on and off', () => {
-        cy.get(linkedInSelector).should('not.be.visible');
-        cy.get(gitHubSelector).should('not.be.visible');
-
-        cy.get(menuSelector).click();
-
-        cy.get(linkedInSelector).should('be.visible');
-        cy.get(gitHubSelector).should('be.visible');
-
-        cy.get(menuSelector).click();
-
-        cy.get(linkedInSelector).should('not.be.visible');
-        cy.get(gitHubSelector).should('not.be.visible');
-    });
-
-
-    it('LinkedIn menu button should navigate to LinkedIn profile', () => {
-        cy.get(menuSelector).click();
-        cy.get(linkedInSelector).should('be.visible');
-        cy.get(linkedInSelector)
-            .should('have.prop', 'href')
-            .and('equal', 'https://www.linkedin.com/in/dawid-kotarba-425306a5')
-    });
-
-    it('GitHub menu button should navigate to GitHub page', () => {
-        cy.get(menuSelector).click();
-        cy.get(gitHubSelector).should('be.visible');
-        cy.get(gitHubSelector)
-            .should('have.prop', 'href')
-            .and('equal', 'https://github.com/dawidkotarba')
+    it('Section shortcuts should be visible without opening a menu', () => {
+        cy.get('#top-menu [data-section-link]').should('have.length', 3).and('be.visible');
+        cy.get('#top-menu a[href="#skills"]').click({ scrollBehavior: false });
+        cy.location('hash').should('equal', '#skills');
+        cy.get('#top-menu [aria-current="location"]').should('have.attr', 'href', '#skills');
+        cy.get('#skills').should(($heading) => {
+            const heading = $heading[0];
+            const rect = heading.getBoundingClientRect();
+            const nav = heading.ownerDocument.querySelector('.navigation-top').getBoundingClientRect();
+            expect(rect.top).to.be.at.least(nav.bottom);
+            expect(rect.bottom).to.be.at.most(heading.ownerDocument.defaultView.innerHeight);
+        });
     });
 
     it('Header and Navigation should not have rounded corners on mobile', () => {
@@ -55,19 +33,27 @@ describe('Mobile tests', () => {
         cy.get('#employment-ubs .employment-div').should('be.visible');
     });
 
-    it('Skills should be visible on mobile', () => {
-        cy.get('.chart-hard-skill').first().scrollIntoView().should('be.visible');
-        cy.get('.chart-soft-skill').first().scrollIntoView().should('be.visible');
+    it('Skills should show the selected project on mobile', () => {
+        cy.get('#skills').scrollIntoView();
+        cy.get('.skill-choice').should('have.length', 4);
+        cy.get('#skill-architecture').should('be.visible');
+
+        cy.get('.skill-choice[aria-controls="skill-genai"]').click({ scrollBehavior: 'center' });
+        cy.get('.skill-choice[aria-controls="skill-genai"]').should('have.attr', 'aria-pressed', 'true');
+        cy.get('#skill-architecture').should('not.be.visible');
+        cy.get('#skill-genai').should('be.visible').and('contain.text', 'UBS');
+
     });
 
-    it('Navigation should be sticky on mobile', () => {
-        cy.scrollTo(0, 900);
+    it('Navigation should stay sticky and follow the current section on mobile', () => {
+        cy.get('#experience').scrollIntoView();
         cy.get('.navigation-top').should('be.visible').should(($nav) => {
             const { top } = $nav[0].getBoundingClientRect();
             expect(top).to.be.closeTo(0, 1);
         });
-        cy.get(menuSelector).click();
-        cy.get(linkedInSelector).should('be.visible');
+        cy.get('#top-menu [aria-current="location"]').should('have.attr', 'href', '#experience');
+        cy.scrollTo('bottom');
+        cy.get('#top-menu [aria-current="location"]').should('have.attr', 'href', '#contact');
     });
 });
 

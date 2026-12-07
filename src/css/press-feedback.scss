@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .press-face {
+    transition: transform 380ms cubic-bezier(0.18, 0.88, 0.35, 1.36), background-color 200ms ease;
+  }
+
+  :is([data-press-feedback], [data-press-surface]).is-pressing > .press-face {
+    transform: scale(var(--press-scale, 0.94));
+    transition: transform 100ms ease-out, background-color 200ms ease;
+  }
+}

@@ -1,109 +1,62 @@
-/* global twentyseventeenScreenReaderText */
-/**
- * Theme functions file.
- *
- * Contains handlers for navigation and widget area.
- */
+(function () {
+    const menu = document.getElementById('top-menu');
+    const navigation = menu.closest('.navigation-top');
+    const sections = Array.from(menu.querySelectorAll('[data-section-link]'), (link) => ({
+        link,
+        heading: document.getElementById(link.hash.slice(1))
+    }));
+    const lastSection = sections[sections.length - 1];
+    let currentLink;
+    let pendingFrame;
 
-(function( $ ) {
-	var masthead, menuToggle, siteNavContain, siteNavigation;
+    function updateCurrentSection() {
+        pendingFrame = undefined;
+        // Match the fragment offset and allow Contact to be selected at the end of the page.
+        const readingLine = navigation.getBoundingClientRect().bottom + 32;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        let currentSection;
 
-	function initMainNavigation( container ) {
+        if (maxScroll > 0 && window.scrollY >= maxScroll - 2) {
+            currentSection = lastSection;
+        } else {
+            for (const section of sections) {
+                if (section.heading.getBoundingClientRect().top > readingLine) {
+                    break;
+                }
+                currentSection = section;
+            }
+        }
 
-		// Add dropdown toggle that displays child menu items.
-		var dropdownToggle = $( '<button />', { 'class': 'dropdown-toggle', 'aria-expanded': false })
-			.append( twentyseventeenScreenReaderText.icon )
-			.append( $( '<span />', { 'class': 'screen-reader-text', text: twentyseventeenScreenReaderText.expand }) );
+        const nextLink = currentSection?.link;
+        if (nextLink !== currentLink) {
+            currentLink?.removeAttribute('aria-current');
+            nextLink?.setAttribute('aria-current', 'location');
+            currentLink = nextLink;
+        }
 
-		container.find( '.menu-item-has-children > a, .page_item_has_children > a' ).after( dropdownToggle );
+        if (currentLink) {
+            const linkRect = currentLink.getBoundingClientRect();
+            const menuRect = menu.getBoundingClientRect();
+            menu.style.setProperty('--section-indicator-left', `${linkRect.left - menuRect.left + linkRect.width * 0.12}px`);
+            menu.style.setProperty('--section-indicator-width', `${linkRect.width * 0.76}px`);
+        } else {
+            menu.style.removeProperty('--section-indicator-width');
+        }
+    }
 
-		// Set the active submenu dropdown toggle button initial state.
-		container.find( '.current-menu-ancestor > button' )
-			.addClass( 'toggled-on' )
-			.attr( 'aria-expanded', 'true' )
-			.find( '.screen-reader-text' )
-			.text( twentyseventeenScreenReaderText.collapse );
-		// Set the active submenu initial state.
-		container.find( '.current-menu-ancestor > .sub-menu' ).addClass( 'toggled-on' );
+    function scheduleUpdate() {
+        if (pendingFrame === undefined) {
+            pendingFrame = requestAnimationFrame(updateCurrentSection);
+        }
+    }
 
-		container.find( '.dropdown-toggle' ).click( function( e ) {
-			var _this = $( this ),
-				screenReaderSpan = _this.find( '.screen-reader-text' );
-
-			e.preventDefault();
-			_this.toggleClass( 'toggled-on' );
-			_this.next( '.children, .sub-menu' ).toggleClass( 'toggled-on' );
-
-			_this.attr( 'aria-expanded', _this.attr( 'aria-expanded' ) === 'false' ? 'true' : 'false' );
-
-			screenReaderSpan.text( screenReaderSpan.text() === twentyseventeenScreenReaderText.expand ? twentyseventeenScreenReaderText.collapse : twentyseventeenScreenReaderText.expand );
-		});
-	}
-
-	initMainNavigation( $( '.main-navigation' ) );
-
-	masthead       = $( '#masthead' );
-	menuToggle     = masthead.find( '.menu-toggle' );
-	siteNavContain = masthead.find( '.main-navigation' );
-	siteNavigation = masthead.find( '.main-navigation > div > ul' );
-
-	// Enable menuToggle.
-	(function() {
-
-		// Return early if menuToggle is missing.
-		if ( ! menuToggle.length ) {
-			return;
-		}
-
-		// Add an initial value for the attribute.
-		menuToggle.attr( 'aria-expanded', 'false' );
-
-		menuToggle.on( 'click.twentyseventeen', function() {
-			siteNavContain.toggleClass( 'toggled-on' );
-
-			$( this ).attr( 'aria-expanded', siteNavContain.hasClass( 'toggled-on' ) );
-		});
-	})();
-
-	// Fix sub-menus for touch devices and better focus for hidden submenu items for accessibility.
-	(function() {
-		if ( ! siteNavigation.length || ! siteNavigation.children().length ) {
-			return;
-		}
-
-		// Toggle `focus` class to allow submenu access on tablets.
-		function toggleFocusClassTouchScreen() {
-			if ( 'none' === $( '.menu-toggle' ).css( 'display' ) ) {
-
-				$( document.body ).on( 'touchstart.twentyseventeen', function( e ) {
-					if ( ! $( e.target ).closest( '.main-navigation li' ).length ) {
-						$( '.main-navigation li' ).removeClass( 'focus' );
-					}
-				});
-
-				siteNavigation.find( '.menu-item-has-children > a, .page_item_has_children > a' )
-					.on( 'touchstart.twentyseventeen', function( e ) {
-						var el = $( this ).parent( 'li' );
-
-						if ( ! el.hasClass( 'focus' ) ) {
-							e.preventDefault();
-							el.toggleClass( 'focus' );
-							el.siblings( '.focus' ).removeClass( 'focus' );
-						}
-					});
-
-			} else {
-				siteNavigation.find( '.menu-item-has-children > a, .page_item_has_children > a' ).unbind( 'touchstart.twentyseventeen' );
-			}
-		}
-
-		if ( 'ontouchstart' in window ) {
-			$( window ).on( 'resize.twentyseventeen', toggleFocusClassTouchScreen );
-			toggleFocusClassTouchScreen();
-		}
-
-		siteNavigation.find( 'a' ).on( 'focus.twentyseventeen blur.twentyseventeen', function() {
-			$( this ).parents( '.menu-item, .page_item' ).toggleClass( 'focus' );
-		});
-	})();
-})( jQuery );
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('pageshow', scheduleUpdate);
+    if ('ResizeObserver' in window) {
+        const observer = new ResizeObserver(scheduleUpdate);
+        observer.observe(menu);
+        observer.observe(document.getElementById('page'));
+    }
+    scheduleUpdate();
+})();

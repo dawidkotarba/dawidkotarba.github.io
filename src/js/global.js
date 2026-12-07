@@ -12,30 +12,16 @@ var twentyseventeenScreenReaderText = {
 
 	// Variables and DOM Caching.
 	var $body = $( 'body' ),
-		$customHeader = $body.find( '.custom-header' ),
-		$branding = $customHeader.find( '.site-branding' ),
 		$navigation = $body.find( '.navigation-top' ),
-		$navWrap = $navigation.find( '.wrap' ),
-		$navMenuItem = $navigation.find( '.menu-item' ),
-		$menuToggle = $navigation.find( '.menu-toggle' ),
 		$menuScrollDown = $body.find( '.menu-scroll-down' ),
 		$sidebar = $body.find( '#secondary' ),
 		$entryContent = $body.find( '.entry-content' ),
 		$formatQuote = $body.find( '.format-quote blockquote' ),
-		isFrontPage = $body.hasClass( 'twentyseventeen-front-page' ) || $body.hasClass( 'home blog' ),
 		navigationFixedClass = 'site-navigation-fixed',
-		navigationHeight,
-		navigationOuterHeight,
-		navPadding,
-		navMenuItemHeight,
-		idealNavHeight,
-		navIsNotTooTall,
-		headerOffset,
-		menuTop = 0,
 		resizeTimer;
 
 	// Ensure the sticky navigation doesn't cover current focused links.
-	$( 'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, [tabindex], [contenteditable]', '.site-content-contain' ).filter( ':visible' ).focus( function() {
+	$( 'a[href], area[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), iframe, object, embed, summary, [tabindex], [contenteditable]', '.site-content-contain' ).filter( ':visible' ).focus( function() {
 		if ( $navigation.hasClass( 'site-navigation-fixed' ) ) {
 			var windowScrollTop = $( window ).scrollTop(),
 				fixedNavHeight = $navigation.height(),
@@ -53,48 +39,12 @@ var twentyseventeenScreenReaderText = {
 		}
 	});
 
-	// Set properties of navigation.
-	function setNavProps() {
-		navigationHeight      = $navigation.height();
-		navigationOuterHeight = $navigation.outerHeight();
-		navPadding            = parseFloat( $navWrap.css( 'padding-top' ) ) * 2;
-		navMenuItemHeight     = $navMenuItem.outerHeight() * 2;
-		idealNavHeight        = navPadding + navMenuItemHeight;
-		navIsNotTooTall       = navigationHeight <= idealNavHeight;
-	}
-
-	// Make navigation 'stick'.
 	function adjustScrollClass() {
-
-		if ( 'none' !== $menuToggle.css( 'display' ) ) {
-			$navigation.toggleClass( navigationFixedClass, $customHeader[0].getBoundingClientRect().bottom <= 0 );
-			return;
-		}
-
-		// When there is a custom header image or video, its height includes the desktop navigation.
-		headerOffset = $customHeader.innerHeight();
-		if ( isFrontPage && ( $body.hasClass( 'has-header-image' ) || $body.hasClass( 'has-header-video' ) ) ) {
-			headerOffset -= navigationOuterHeight;
-		}
-
-		$navigation.toggleClass( navigationFixedClass, navIsNotTooTall && $( window ).scrollTop() >= headerOffset );
+		$navigation.toggleClass( navigationFixedClass, $navigation[0].getBoundingClientRect().top <= 1 );
 	}
 
-	// Set margins of branding in header.
-	function adjustHeaderHeight() {
-		if ( 'none' === $menuToggle.css( 'display' ) ) {
-
-			// The margin should be applied to different elements on front-page or home vs interior pages.
-			if ( isFrontPage ) {
-				$branding.css( 'margin-bottom', navigationOuterHeight );
-			} else {
-				$customHeader.css( 'margin-bottom', navigationOuterHeight );
-			}
-
-		} else {
-			$customHeader.css( 'margin-bottom', '0' );
-			$branding.css( 'margin-bottom', '0' );
-		}
+	function setNavigationOffset() {
+		document.documentElement.style.setProperty( '--navigation-height', $navigation.outerHeight() + 'px' );
 	}
 
 	// Set icon for quotes.
@@ -173,35 +123,20 @@ var twentyseventeenScreenReaderText = {
 	// Fire on document ready.
 	$( document ).ready( function() {
 
-		// If navigation menu is present on page, setNavProps and adjustScrollClass.
 		if ( $navigation.length ) {
-			setNavProps();
+			setNavigationOffset();
 			adjustScrollClass();
+			new ResizeObserver( setNavigationOffset ).observe( $navigation[0] );
 		}
 
-		// If 'Scroll Down' arrow in present on page, calculate scroll offset and bind an event handler to the click event.
-		if ( $menuScrollDown.length ) {
-
-			if ( $( 'body' ).hasClass( 'admin-bar' ) ) {
-				menuTop -= 32;
-			}
-			if ( $( 'body' ).hasClass( 'blog' ) ) {
-				menuTop -= 30; // The div for latest posts has no space above content, add some to account for this.
-			}
-			if ( ! $navigation.length ) {
-				navigationOuterHeight = 0;
-			}
-
-			$menuScrollDown.click( function( e ) {
-				e.preventDefault();
-				$( window ).scrollTo( '#primary', {
-					duration: motionPreference.matches ? 0 : 600,
-					offset: { top: menuTop - navigationOuterHeight }
-				});
+		$menuScrollDown.on( 'click', function( event ) {
+			event.preventDefault();
+			$( window ).scrollTo( '#primary', {
+				duration: motionPreference.matches ? 0 : 600,
+				offset: { top: -$navigation.outerHeight() }
 			});
-		}
+		});
 
-		adjustHeaderHeight();
 		setQuotesIcon();
 		belowEntryMetaClass( 'blockquote.alignleft, blockquote.alignright' );
 		if ( true === supportsInlineSVG() ) {
@@ -213,20 +148,8 @@ var twentyseventeenScreenReaderText = {
 		}
 	});
 
-	// If navigation menu is present on page, adjust it on scroll and screen resize.
 	if ( $navigation.length ) {
-
-		// On scroll, we want to stick/unstick the navigation.
-		$( window ).on( 'scroll', function() {
-			adjustScrollClass();
-			adjustHeaderHeight();
-		});
-
-		// Also want to make sure the navigation is where it should be on resize.
-		$( window ).resize( function() {
-			setNavProps();
-			setTimeout( adjustScrollClass, 500 );
-		});
+		$( window ).on( 'scroll resize', adjustScrollClass );
 	}
 
 	$( window ).resize( function() {
@@ -234,7 +157,6 @@ var twentyseventeenScreenReaderText = {
 		resizeTimer = setTimeout( function() {
 			belowEntryMetaClass( 'blockquote.alignleft, blockquote.alignright' );
 		}, 300 );
-		setTimeout( adjustHeaderHeight, 1000 );
 	});
 
 	// Add header video class after the video is loaded.

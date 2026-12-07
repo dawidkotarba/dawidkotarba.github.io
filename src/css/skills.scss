@@ -1,0 +1,141 @@
+@use 'sass:color';
+@use 'constants' as *;
+
+$skill-accents: (
+  architecture: $color-purple,
+  genai: $color-blue,
+  engineering: $color-yellow,
+  leadership: $color-green
+);
+
+@each $skill, $accent in $skill-accents {
+  .skill-choice[aria-controls="skill-#{$skill}"],
+  #skill-#{$skill} {
+    --skill-accent: #{$accent};
+    --skill-arc-muted: #{color.mix($accent, #fff, 72%)};
+    --skill-tint: #{color.mix($accent, #fff, 9%)};
+    --skill-ink: #{color.mix(#182635, $accent, 44%)};
+  }
+}
+
+.skill-choices:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+  gap: clamp(0.65rem, 2vw, 1.15rem);
+  max-width: 22rem;
+  margin: 0 auto 1.4rem;
+
+  @media screen and (min-width: 64em) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: none;
+  }
+}
+
+.skill-choices .skill-choice {
+  --arc-color: var(--skill-arc-muted);
+  --skill-surface: #fff;
+
+  position: relative;
+  width: 100%;
+  max-width: 9.5rem;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #233446;
+  font: inherit;
+  line-height: 1.25;
+  text-align: center;
+  text-transform: none;
+
+  &:hover,
+  &:focus {
+    --arc-color: var(--skill-accent);
+    --skill-surface: var(--skill-tint);
+
+    background: transparent;
+    color: #233446;
+  }
+
+  &[aria-pressed="true"] {
+    --arc-color: var(--skill-accent);
+    --skill-surface: var(--skill-tint);
+
+    color: var(--skill-ink);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--skill-ink);
+    outline-offset: 3px;
+  }
+}
+
+.skill-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.6rem;
+  border-radius: inherit;
+  background: var(--skill-surface);
+  pointer-events: none;
+}
+
+.skill-name {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.skill-topic {
+  min-height: 2.5em;
+  color: #40586e;
+  font-size: 0.75rem;
+}
+
+.skill-arc {
+  position: absolute;
+  inset: 0.12rem;
+  border-radius: inherit;
+  background: conic-gradient(from 28deg, var(--arc-color) 0deg 274deg, transparent 274deg);
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  pointer-events: none;
+}
+
+.skill-example {
+  padding: 1rem 1.2rem;
+  border-inline-start: 3px solid var(--skill-accent);
+  border-radius: 0.25rem 1rem 1rem 0.25rem;
+  background: var(--skill-tint);
+
+  &:not([hidden]) + &:not([hidden]) {
+    margin-top: 0.75rem;
+  }
+
+  .skill-company {
+    margin: 0;
+    color: var(--skill-ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+
+  h3 {
+    margin: 0.25rem 0;
+    padding: 0;
+    color: #233446;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  p {
+    margin: 0;
+    color: #344a5f;
+    font-size: 0.875rem;
+  }
+
+}

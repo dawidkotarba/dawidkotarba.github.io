@@ -15,6 +15,30 @@ describe('Menu buttons tests', () => {
         cy.get('#scroll-down-arrow').should('not.be.visible');
     });
 
+    for (const section of ['experience', 'skills', 'contact']) {
+        it(`should open the ${section} section from the desktop menu`, () => {
+            cy.get(`#top-menu a[href="#${section}"]`).click({ scrollBehavior: false });
+            cy.location('hash').should('equal', `#${section}`);
+            cy.get('#top-menu [aria-current="location"]').should('have.attr', 'href', `#${section}`);
+            cy.get(`#${section}`).should(($heading) => {
+                const heading = $heading[0];
+                const rect = heading.getBoundingClientRect();
+                const nav = heading.ownerDocument.querySelector('.navigation-top').getBoundingClientRect();
+                expect(rect.top).to.be.at.least(nav.bottom);
+                expect(rect.bottom).to.be.at.most(heading.ownerDocument.defaultView.innerHeight);
+            });
+        });
+    }
+
+    it('should select a skill example with the keyboard', () => {
+        cy.get('#top-menu a[href="#skills"]').click({ scrollBehavior: false });
+        cy.get('.skill-choice[aria-controls="skill-engineering"]').focus();
+        cy.press(Cypress.Keyboard.Keys.SPACE);
+        cy.get('.skill-choice[aria-controls="skill-engineering"]').should('have.attr', 'aria-pressed', 'true');
+        cy.get('#skill-engineering').should('be.visible').and('contain.text', 'Metrosoft');
+        cy.get('#skill-architecture').should('not.be.visible');
+    });
+
 
     it('should not show scroll up button without scrolling down', () => {
         cy.get('.progress-wrap').should('not.be.visible');
@@ -141,13 +165,14 @@ describe('Footer buttons/links tests', () => {
     });
 
     it('LinkedIn button should navigate to LinkedIn profile', () => {
-        cy.get('#menu-socials a[aria-label="LinkedIn"]')
+        cy.get('#contact-linkedin')
+            .should('contain.text', 'Message me on LinkedIn')
             .should('have.prop', 'href')
             .and('equal', 'https://www.linkedin.com/in/dawid-kotarba-425306a5')
     });
 
     it('Github button should navigate to GitHub profile', () => {
-        cy.get('#menu-socials a[aria-label="GitHub"]')
+        cy.get('#contact-github')
             .should('have.prop', 'href')
             .and('equal', 'https://github.com/dawidkotarba')
     });
