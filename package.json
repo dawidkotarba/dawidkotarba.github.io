@@ -31,7 +31,7 @@
     "@babel/core": "^7.29.7",
     "@babel/preset-env": "^7.29.7",
     "browser-sync": "^3.0.4",
-    "cypress": "^15.17.0",
+    "cypress": "^15.21.1",
     "del": "^8.0.1",
     "fancy-log": "^2.0.0",
     "gulp": "^5.0.1",
